@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Prove the modem still works",
+  "description": "When modem code changes, run the property-based suite several times (the properties are randomised) and fix real failures without weakening tests.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["src/modem/**/*.ts", "tests/**/*.ts"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Modem code or tests changed. Run `npm run typecheck` and then `npx vitest run` three times. If any property fails, reproduce the reported counterexample in an isolated script, find the root cause, and fix the code. Do not loosen a property unless you can show it was physically wrong, and explain why in the test. Follow .kiro/steering/dsp-invariants.md."
+  }
+}

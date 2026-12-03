@@ -1,0 +1,35 @@
+# Tasks: Banshee modem
+
+- [x] 1. GF(256) Reed-Solomon codec and CRC-16/CRC-32
+  - Property: any pattern of up to nsym/2 byte errors is corrected; failures throw ReedSolomonError only.
+  - _Requirements: 2.4, 5.1_
+- [x] 2. Voices and continuous-phase FSK modulator with UART framing
+  - Property: no sample-to-sample jump larger than the highest tone allows (phase continuity).
+  - _Requirements: 1.3_
+- [x] 3. Streaming demodulator
+  - [x] 3.1 Mixer and boxcar discriminator, volume independent; DC blocker
+  - [x] 3.2 Carrier detection scaled to the window (noise floor 2/W)
+  - [x] 3.3 Flywheel timing for back-to-back bytes
+  - [x] 3.4 Suspect bytes and idle-line detection
+  - [x] 3.5 Carrier hold while locked
+  - Property: arbitrary bytes arrive contiguous and in order over gain 0.02-1, SNR 10-40 dB, ±0.2% drift, DC offset, any padding, random chunking, for every voice.
+  - _Requirements: 2.1, 2.2, 2.3_
+- [x] 4. Packet framing and FrameParser
+  - Found by PBT: a length byte corrupted into SYN shifted the frame; the parser now takes the three bytes after two SYNs as lengths unconditionally.
+  - _Requirements: 2.4_
+- [x] 5. Transport: packetize and Reassembler (shuffled, duplicated, repeated, interleaved messages)
+  - _Requirements: 1.5, 2.5, 2.6_
+- [x] 6. Spells and envelope with conditional deflate; vCard and WIFI: renderers
+  - _Requirements: 1.1, 1.2_
+- [x] 7. Dial-up overture with a single timing table shared by synthesis and the UI narration
+  - _Requirements: 1.4, 1.6_
+- [x] 8. Transmitter, airtime estimate, Receiver across all voices, WAV I/O
+  - _Requirements: 1.5, 1.7, 2.1, 2.8_
+- [x] 9. CLI: encode, decode, voices
+- [x] 10. Codec survival matrix script
+  - _Requirements: 5.2_
+- [x] 11. Browser app: Summon, Listen, Grimoire, Lore; AudioWorklet mic tap with voice processing off
+  - _Requirements: 1.6, 2.7, 2.8, 3.2, 3.3_
+- [x] 12. Offline PWA with a build-generated service worker
+  - _Requirements: 4.1, 4.2_
+- [x] 13. Browser check: Playwright with a WAV file as a fake microphone

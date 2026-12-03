@@ -1,0 +1,13 @@
+{
+  "enabled": true,
+  "name": "Squeeze it through codecs",
+  "description": "On demand: re-run the codec survival matrix and update the Lore table and README with the measured results.",
+  "version": "1",
+  "when": {
+    "type": "userTriggered"
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Run `scripts/codec-matrix.sh`. Update the 'It survives compression' table in index.html and the matching table in README.md so they exactly reflect this run's results, including repaired byte counts."
+  }
+}

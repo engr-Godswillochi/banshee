@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Keep the lore honest",
+  "description": "When voices or framing change, make sure the Lore tab and README still describe them accurately.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["src/modem/profiles.ts", "src/modem/packet.ts", "src/modem/transport.ts"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Voice profiles or the wire format changed. Compare src/modem/profiles.ts, packet.ts and transport.ts with the Lore tab in index.html and with README.md (voices table, chunk size, parity bytes, framing). Update any text that no longer matches. Only state numbers that come from the code or from measured results."
+  }
+}

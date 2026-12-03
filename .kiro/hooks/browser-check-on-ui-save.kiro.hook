@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Haunt the real browser",
+  "description": "When the app UI changes, build and drive it in Chromium with a WAV file as the microphone, then look at the screenshots.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["src/app/**", "index.html", "public/**"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "The UI changed. Run `npm run build` then `CHROMIUM=/usr/bin/chromium node e2e/browser-check.mjs`. All checks must pass, including no horizontal scroll at phone width. Open the screenshots in e2e/screenshots and check the change looks right on desktop and phone, following .kiro/steering/ui-copy.md."
+  }
+}
