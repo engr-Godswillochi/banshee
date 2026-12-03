@@ -1,0 +1,5 @@
+node_modules/
+dist/
+*.wav
+!samples/*.wav
+.DS_Store

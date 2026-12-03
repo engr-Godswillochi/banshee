@@ -1,0 +1,24 @@
+{
+  "name": "banshee",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A resurrected dial-up modem that wails your data through the air. Offline, speaker-to-microphone data transfer.",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "banshee": "node cli/banshee.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "fast-check": "^4.11.0",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}
