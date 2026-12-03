@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b0710" />
+    <meta name="color-scheme" content="dark" />
+    <title>Banshee</title>
+    <meta name="description" content="A dial-up modem back from the dead. Send messages, contacts, Wi-Fi keys and small files between devices through sound. No internet, no pairing, no server." />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
+  </head>
+  <body>
+    <div class="crt" aria-hidden="true"></div>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="masthead">
+      <h1 class="logo" data-text="BANSHEE">BANSHEE</h1>
+      <p class="tagline">A dial-up modem, back from the dead.</p>
+      <p class="subtagline">Send messages, contacts, Wi-Fi keys and small files between devices <em>through sound</em>. No internet. No pairing. No server.</p>
+      <div class="statusline" role="status">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="net-status">Checking the line…</span>
+        <button id="install" class="btn btn-small btn-ghost" type="button" hidden>Install</button>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <button class="tab" role="tab" id="t-summon" aria-controls="tab-summon" data-tab="summon"><kbd>S</kbd>ummon</button>
+      <button class="tab" role="tab" id="t-listen" aria-controls="tab-listen" data-tab="listen"><kbd>L</kbd>isten</button>
+      <button class="tab" role="tab" id="t-grimoire" aria-controls="tab-grimoire" data-tab="grimoire"><kbd>G</kbd>rimoire</button>
+      <button class="tab" role="tab" id="t-lore" aria-controls="tab-lore" data-tab="lore"><kbd>?</kbd> Lore</button>
+    </nav>
+
+    <main id="main">
+      <!-- SUMMON -->
+      <section id="tab-summon" class="panel" role="tabpanel" aria-labelledby="t-summon">
+        <form id="spell-form" class="summon-grid" novalidate>
+          <div class="card">
+            <h2 class="card-title"><span class="step">1</span> Choose a spell</h2>
+            <div class="kind-picker" role="radiogroup" aria-label="What to send"></div>
+
+            <div class="spell-fields" data-kind="text">
+              <label class="field">Message
+                <textarea id="spell-text" rows="5" maxlength="8000" placeholder="Something wicked this way comes…"></textarea>
+              </label>
+            </div>
+            <div class="spell-fields" data-kind="link" hidden>
+              <label class="field">Link <input id="spell-url" type="url" inputmode="url" placeholder="https://…" autocomplete="off" /></label>
+              <label class="field">Title <span class="opt">optional</span> <input id="spell-url-title" type="text" maxlength="120" /></label>
+            </div>
+            <div class="spell-fields" data-kind="contact" hidden>
+              <label class="field">Name <input id="spell-name" type="text" maxlength="80" autocomplete="name" /></label>
+              <div class="field-pair">
+                <label class="field">Phone <input id="spell-phone" type="tel" maxlength="40" autocomplete="tel" /></label>
+                <label class="field">Email <input id="spell-email" type="email" maxlength="120" autocomplete="email" /></label>
+              </div>
+              <label class="field">Note <span class="opt">optional</span> <input id="spell-note" type="text" maxlength="200" /></label>
+            </div>
+            <div class="spell-fields" data-kind="wifi" hidden>
+              <label class="field">Network name <input id="spell-ssid" type="text" maxlength="32" autocomplete="off" /></label>
+              <label class="field">Password <input id="spell-password" type="text" maxlength="63" autocomplete="off" spellcheck="false" /></label>
+              <div class="field-pair">
+                <label class="field">Security
+                  <select id="spell-security"><option value="WPA">WPA / WPA2 / WPA3</option><option value="WEP">WEP</option><option value="nopass">Open (no password)</option></select>
+                </label>
+                <label class="check"><input id="spell-hidden" type="checkbox" /> Hidden network</label>
+              </div>
+            </div>
+            <div class="spell-fields" data-kind="location" hidden>
+              <div class="field-pair">
+                <label class="field">Latitude <input id="spell-lat" type="text" inputmode="decimal" placeholder="6.4402" /></label>
+                <label class="field">Longitude <input id="spell-lon" type="text" inputmode="decimal" placeholder="7.4994" /></label>
+              </div>
+              <label class="field">Place <span class="opt">optional</span> <input id="spell-place" type="text" maxlength="80" placeholder="Meet by the old cemetery gate" /></label>
+              <button id="use-location" class="btn btn-small" type="button">Use my location</button>
+            </div>
+            <div class="spell-fields" data-kind="file" hidden>
+              <label class="field">File <input id="spell-file" type="file" /></label>
+              <label class="check"><input id="shrink-image" type="checkbox" checked /> Shrink images to a ghost (small, low-res WebP)</label>
+              <p class="hint">Sound is slow. Text-like files of a few KB and ghost-sized images work best.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title"><span class="step">2</span> Choose a voice</h2>
+            <div class="voice-picker" role="radiogroup" aria-label="Modulation"></div>
+            <div class="options">
+              <label class="check switch">
+                <input id="handshake" type="checkbox" checked />
+                <span><b>Dial-up overture</b><small>The authentic 1990s connect sequence before the data. Pure theatre: receivers ignore it.</small></span>
+              </label>
+              <label class="range">
+                <span><b>Haunt the room</b> <span id="repeats-label">once</span></span>
+                <input id="repeats" type="range" min="1" max="5" value="1" />
+                <small>Repeat the broadcast. Listeners who arrive late, or miss packets to noise, fill the gaps from later passes.</small>
+              </label>
+            </div>
+          </div>
+
+          <div class="card cast">
+            <h2 class="card-title"><span class="step">3</span> Release her</h2>
+            <p id="spell-status" class="spell-status" aria-live="polite"></p>
+            <button id="transmit" class="btn btn-huge" type="submit" disabled>Wail it</button>
+            <button id="save-wav" class="btn" type="button" disabled>Save as audio file</button>
+            <p class="hint">Open <b>Listen</b> on the other devices first, then turn your volume up. Any number of devices can listen at once.</p>
+          </div>
+        </form>
+
+        <div id="tx-overlay" class="tx-overlay" hidden role="dialog" aria-modal="true" aria-label="Transmitting">
+          <div class="tx-inner">
+            <div id="tx-banshee" class="tx-banshee"></div>
+            <canvas id="tx-scope" class="scope"></canvas>
+            <p id="tx-phase" class="tx-phase" aria-live="polite">Drawing breath…</p>
+            <div id="tx-progress" class="progress" aria-hidden="true"></div>
+            <button id="tx-stop" class="btn" type="button">Silence her</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- LISTEN -->
+      <section id="tab-listen" class="panel" role="tabpanel" aria-labelledby="t-listen" hidden>
+        <div class="card listen-top">
+          <div class="listen-controls">
+            <button id="listen-toggle" class="btn btn-huge" type="button">Open the veil</button>
+            <p id="listen-state" class="listen-state">The veil is closed</p>
+            <div class="alt-inputs">
+              <label class="btn btn-small" for="decode-file">Decode a recording</label>
+              <input id="decode-file" class="visually-hidden" type="file" accept="audio/*,.wav,.mp3,.ogg,.opus,.m4a,.amr" />
+              <button id="try-sample" class="btn btn-small btn-ghost" type="button">Try a sample recording</button>
+            </div>
+          </div>
+          <div class="spectrum">
+            <canvas id="waterfall" aria-label="Live spectrogram of the microphone"></canvas>
+            <div class="bands" aria-hidden="true"></div>
+            <div class="axis" aria-hidden="true"><span>20 kHz</span><span>2 kHz</span><span>200 Hz</span></div>
+          </div>
+          <div class="meters" aria-label="Signal on each voice"></div>
+        </div>
+
+        <div class="listen-grid">
+          <div class="card">
+            <h2 class="card-title">Line monitor</h2>
+            <pre class="monitor" aria-label="Raw bytes as they arrive"></pre>
+            <ol class="event-log" aria-label="Events"></ol>
+          </div>
+          <div class="card">
+            <h2 class="card-title">From beyond</h2>
+            <div class="inflight-list"></div>
+            <p class="received-empty">Nothing has come through yet. Open the veil, then wail something from another device.</p>
+            <div class="received"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- GRIMOIRE -->
+      <section id="tab-grimoire" class="panel" role="tabpanel" aria-labelledby="t-grimoire" hidden>
+        <div class="card">
+          <div class="grimoire-head">
+            <h2 class="card-title">Grimoire</h2>
+            <button id="grimoire-clear" class="btn btn-small btn-ghost" type="button">Burn it all</button>
+          </div>
+          <p class="hint">Every spell this device has caught. Kept only in this browser; nothing is uploaded anywhere.</p>
+          <p class="grimoire-empty">The pages are blank.</p>
+          <div class="grimoire-list"></div>
+        </div>
+      </section>
+
+      <!-- LORE -->
+      <section id="tab-lore" class="panel lore" role="tabpanel" aria-labelledby="t-lore" hidden>
+        <div class="card">
+          <h2 class="card-title">What is this?</h2>
+          <p>In 1962 the Bell 103 modem taught computers to talk over phone lines by singing two tones: one for <b>1</b>, one for <b>0</b>. By the 2000s broadband had buried it, and the screech of a dial-up connection became a ghost story told to younger engineers.</p>
+          <p>Banshee digs it up. It is a real, working modem written from scratch for the browser. Your speaker becomes the phone line's transmitter and your microphone its receiver. The medium is the air in the room.</p>
+          <p>That makes it useful wherever the network is not: sharing a Wi-Fi password with a room of guests, passing a contact between phones with no data plan, broadcasting a notice to a classroom of devices at once, or carrying a message as an ordinary voice note.</p>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">How the dead speak</h2>
+          <ol class="stack">
+            <li><b>Spell</b><span>A message, link, contact, Wi-Fi key, location or small file.</span></li>
+            <li><b>Envelope</b><span>Tagged by kind and deflate-compressed when that makes it smaller.</span></li>
+            <li><b>Packets</b><span>Split into 160-byte chunks, each with a CRC-16, then protected by Reed-Solomon (16 parity bytes: any 8 damaged bytes per packet are repaired). The whole message carries a CRC-32.</span></li>
+            <li><b>Frames</b><span>Each packet opens with <code>0x55 0x55 SYN SYN</code> and its length sent three times, recovered by majority vote.</span></li>
+            <li><b>Bytes</b><span>Sent like a 1960s serial line: a start bit, eight data bits, a stop bit.</span></li>
+            <li><b>Tones</b><span>Continuous-phase FSK: one frequency for mark (1), another for space (0).</span></li>
+          </ol>
+          <p>The receiver runs all three voices at once. Each mixes the microphone signal against its two tones, integrates over one bit and compares the energies, so volume does not matter. A <b>flywheel</b> learns the byte rhythm and predicts the next start bit, so crackles and coughs cannot knock it out of step. Damaged bytes are held as suspects and released for Reed-Solomon to repair once the rhythm proves itself again.</p>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">The voices</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Voice</th><th>Resurrects</th><th>Speed</th><th>Tones</th><th>Best for</th></tr></thead>
+              <tbody>
+                <tr><td>Moan</td><td>Bell 103 (1962)</td><td>300 baud</td><td>2225 / 2025 Hz</td><td>Noisy rooms, distance, voice notes, phone calls</td></tr>
+                <tr><td>Wail</td><td>Bell 202 (1976)</td><td>1200 baud</td><td>1200 / 2200 Hz</td><td>Devices side by side, larger files</td></tr>
+                <tr><td>Whisper</td><td>Near-ultrasonic FSK</td><td>300 baud</td><td>18.4 / 17.8 kHz</td><td>Quiet rooms, nearly inaudible to adults</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">It survives compression</h2>
+          <p>A transmission saved as audio was pushed through real codecs with <code>ffmpeg</code> and decoded back (<code>scripts/codec-matrix.sh</code>):</p>
+          <div class="table-wrap">
+            <table class="matrix">
+              <thead><tr><th>Codec</th><th>Moan</th><th>Wail</th><th>Whisper</th></tr></thead>
+              <tbody>
+                <tr><td>Opus 12 kbps, VoIP mode</td><td class="y">✓</td><td class="n">✗</td><td class="n">✗</td></tr>
+                <tr><td>Opus 16 kbps</td><td class="y">✓ <small>6 bytes repaired</small></td><td class="n">✗</td><td class="n">✗</td></tr>
+                <tr><td>Opus 24 kbps</td><td class="y">✓</td><td class="y">✓</td><td class="n">✗</td></tr>
+                <tr><td>MP3 64 kbps</td><td class="y">✓</td><td class="y">✓</td><td class="n">✗</td></tr>
+                <tr><td>AAC 48 kbps</td><td class="y">✓</td><td class="y">✓</td><td class="n">✗</td></tr>
+                <tr><td>AMR-NB 12.2 kbps (GSM voice)</td><td class="y">✓</td><td class="n">✗</td><td class="n">✗</td></tr>
+                <tr><td>8 kHz μ-law (landline)</td><td class="y">✓</td><td class="y">✓</td><td class="n">✗</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="hint">So Moan can ride inside a messaging-app voice note. Codec results are from simulation; live phone networks add their own processing, so treat calls as experimental.</p>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Honest limits</h2>
+          <ul class="plain">
+            <li>Sound is slow: Moan carries roughly 25 bytes a second, Wail about 100. It is for small things.</li>
+            <li>Anyone in earshot can receive a broadcast. That is the point, so do not wail secrets you would not say aloud.</li>
+            <li>Bluetooth speakers and headphones add delay and processing; the device's own speaker works best.</li>
+            <li>Whisper needs speakers and microphones that reach 18 kHz. Many laptops do; some phones filter it out.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Keys</h2>
+          <p><kbd>S</kbd> Summon · <kbd>L</kbd> Listen · <kbd>G</kbd> Grimoire · <kbd>?</kbd> Lore · <kbd>Space</kbd> open or close the veil (on Listen)</p>
+          <p class="hint">Banshee works fully offline once loaded and can be installed as an app. Everything happens on your device.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <p>Built for Kiroween 2026 · Open source (MIT) · Nothing you send ever touches a server</p>
+    </footer>
+
+    <script type="module" src="/src/app/main.ts"></script>
+  </body>
+</html>

@@ -73,33 +73,59 @@ function envelope(i: number, n: number, sampleRate: number): number {
   return 1;
 }
 
+/** Durations of each part of the overture, in seconds. */
+const T = {
+  dialTone: 0.8, afterDial: 0.12, digitOn: 0.085, digitOff: 0.065, beforeRing: 0.3, ring: 0.9, afterRing: 0.45,
+  answer: 1.1, afterAnswer: 0.07, v21: 0.55, probe: 0.55, training: 0.9, tail: 0.15,
+};
+
+export interface HandshakeStage {
+  label: string;
+  start: number;
+  end: number;
+}
+
+/** What is happening when, so a UI can narrate the overture. */
+export function handshakeTimeline(digits = BANSHEE_DIGITS): HandshakeStage[] {
+  const stages: [string, number][] = [
+    ['Off the hook. Dial tone', T.dialTone + T.afterDial],
+    ['Dialing 1-800-BANSHEE', digits.length * (T.digitOn + T.digitOff) + T.beforeRing],
+    ['Ringing the other side', T.ring + T.afterRing],
+    ['The other side answers (2100 Hz)', T.answer + T.afterAnswer],
+    ['Negotiating with the dead', T.v21 + T.probe],
+    ['Summoning', T.training + T.tail],
+  ];
+  let t = 0;
+  return stages.map(([label, d]) => ({ label, start: t, end: (t += d) }));
+}
+
 /** Length of `handshake(…)` in seconds, without synthesising it. */
 export function handshakeSeconds(digits = BANSHEE_DIGITS): number {
-  return 0.8 + 0.12 + digits.length * (0.085 + 0.065) + 0.3 + 0.9 + 0.45 + 1.1 + 0.07 + 0.55 + 0.55 + 0.9 + 0.15;
+  return handshakeTimeline(digits).at(-1)!.end;
 }
 
 export function handshake(sampleRate: number, gain = 0.6, digits = BANSHEE_DIGITS): Float32Array {
   const tape = new Tape(sampleRate);
   const rand = rng(0x0b5e55ed);
 
-  tape.tones([350, 440], 0.8, gain * 0.7);
-  tape.silence(0.12);
+  tape.tones([350, 440], T.dialTone, gain * 0.7);
+  tape.silence(T.afterDial);
   for (const d of digits) {
     const pair = DTMF[d];
     if (!pair) continue;
-    tape.tones(pair, 0.085, gain);
-    tape.silence(0.065);
+    tape.tones(pair, T.digitOn, gain);
+    tape.silence(T.digitOff);
   }
-  tape.silence(0.3);
-  tape.tones([440, 480], 0.9, gain * 0.5);
-  tape.silence(0.45);
+  tape.silence(T.beforeRing);
+  tape.tones([440, 480], T.ring, gain * 0.5);
+  tape.silence(T.afterRing);
 
   // Answer tone: 2100 Hz, phase flipped every 450 ms.
   tape.render((_i, t) => {
     const flips = Math.floor(t / 0.45);
     return gain * Math.sin(TAU * 2100 * t + (flips % 2) * Math.PI);
-  }, 1.1);
-  tape.silence(0.07);
+  }, T.answer);
+  tape.silence(T.afterAnswer);
 
   // V.21 negotiation: random FSK chatter on 980/1180 Hz at 300 baud, on top of the answer channel.
   let phaseA = 0;
@@ -115,7 +141,7 @@ export function handshake(sampleRate: number, gain = 0.6, digits = BANSHEE_DIGIT
     phaseA += (TAU * (bitA ? 980 : 1180)) / sampleRate;
     phaseB += (TAU * (bitB ? 1650 : 1850)) / sampleRate;
     return gain * 0.5 * (Math.sin(phaseA) + Math.sin(phaseB));
-  }, 0.55);
+  }, T.v21);
 
   // Line probing: a comb of tones that pulses, then the hiss of training.
   const comb = Array.from({ length: 21 }, (_, k) => 150 + k * 150);
@@ -125,15 +151,15 @@ export function handshake(sampleRate: number, gain = 0.6, digits = BANSHEE_DIGIT
     for (let k = 0; k < comb.length; k++) v += Math.sin(TAU * comb[k] * t + phases[k]);
     const pulse = t % 0.18 < 0.12 ? 1 : 0.15;
     return (gain * 0.9 * pulse * v) / Math.sqrt(comb.length) / 2;
-  }, 0.55);
+  }, T.probe);
 
   let lp = 0;
   tape.render((_i, t) => {
     lp += 0.35 * (rand() * 2 - 1 - lp);
     const sweep = Math.sin(TAU * (600 + 1800 * t) * t);
     return gain * (0.75 * lp + 0.25 * sweep);
-  }, 0.9);
+  }, T.training);
 
-  tape.silence(0.15);
+  tape.silence(T.tail);
   return tape.join();
 }
