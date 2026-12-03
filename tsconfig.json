@@ -15,5 +15,5 @@
     "noFallthroughCasesInSwitch": true,
     "skipLibCheck": true
   },
-  "include": ["src", "cli", "tests", "vite.config.ts"]
+  "include": ["src", "cli", "tests", "scripts", "vite.config.ts"]
 }
