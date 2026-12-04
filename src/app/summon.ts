@@ -8,7 +8,7 @@ import { CHUNK_SIZE, MAX_MESSAGE } from '../modem/transport.ts';
 import { encodeWav } from '../modem/wav.ts';
 import type { AudioEngine, Playback } from './audio.ts';
 import { $, ICONS, download, formatBytes, formatSeconds, h, svg, toast } from './dom.ts';
-import { hush } from './ambience.ts';
+import { silence } from './ambience.ts';
 import { stir } from './atmosphere.ts';
 import { Scope, createBanshee } from './visuals.ts';
 
@@ -333,7 +333,7 @@ export class SummonPanel {
 
     overlay.hidden = false;
     document.body.classList.add('transmitting');
-    hush('transmit', true);
+    silence();
     const repeats = Number(this.value('repeats'));
     const dataSeconds = tx.duration - tx.dataStart;
     const timeline = handshakeTimeline();
@@ -343,7 +343,6 @@ export class SummonPanel {
     } catch (e) {
       overlay.hidden = true;
       document.body.classList.remove('transmitting');
-      hush('transmit', false);
       toast(`Could not play audio: ${(e as Error).message}`, 'bad');
       return;
     }
@@ -373,7 +372,6 @@ export class SummonPanel {
     this.playback = null;
     overlay.hidden = true;
     document.body.classList.remove('transmitting');
-    hush('transmit', false);
     toast(playback.position() >= playback.duration - 0.05 ? 'The banshee has spoken.' : 'Silenced.');
   }
 }

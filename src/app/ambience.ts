@@ -1,25 +1,28 @@
 // A low, eerie ambience: a drone, wind through the graveyard, a distant bell and now and
 // then a ghostly moan. All synthesised here, nothing recorded. It stays below 1.2 kHz,
-// clear of the modem tones, and still falls silent whenever Banshee wails or listens so it
-// can never get in the way of a transmission. Off until the visitor turns it on.
+// clear of the modem tones, and stops for good the moment anyone wails or opens the veil,
+// so it can never get in the way of a transmission. On by default; browsers only allow
+// sound after a gesture, so it rises with the visitor's first tap or key press.
 
 import { h } from './dom.ts';
 
 const KEY = 'banshee.ambience.v1';
-const LEVEL = 0.16;
+const LEVEL = 0.32;
 
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
-let wanted = false;
-const hushes = new Set<string>();
+let wanted = true;
+/** Browsers refuse audio until the visitor has interacted with the page. */
+let woken = false;
 let button: HTMLButtonElement | null = null;
 let hall: ConvolverNode | null = null;
 
+/** The visitor's remembered choice; on unless they turned it off. */
 function stored(): boolean {
   try {
-    return localStorage.getItem(KEY) === 'on';
+    return localStorage.getItem(KEY) !== 'off';
   } catch {
-    return false;
+    return true;
   }
 }
 
@@ -131,7 +134,7 @@ function ghost(): void {
   vibrato.connect(vibratoDepth).connect(o.frequency);
   const g = c.createGain();
   g.gain.setValueAtTime(0, t);
-  g.gain.linearRampToValueAtTime(0.09, t + 1.4);
+  g.gain.linearRampToValueAtTime(0.14, t + 1.4);
   g.gain.linearRampToValueAtTime(0.0001, t + 4.6);
   const pan = c.createStereoPanner();
   pan.pan.value = Math.random() * 1.6 - 0.8;
@@ -150,7 +153,7 @@ function bell(): void {
   const c = ctx;
   const t = c.currentTime;
   const out = c.createGain();
-  out.gain.value = 0.06;
+  out.gain.value = 0.09;
   out.connect(master);
   for (const [ratio, level, decay] of [[1, 1, 6], [2.76, 0.5, 3.5], [5.4, 0.25, 2], [0.5, 0.4, 7]] as const) {
     const o = c.createOscillator();
@@ -166,20 +169,24 @@ function bell(): void {
 
 function scheduleGhost(): void {
   window.setTimeout(() => {
-    if (wanted && !hushes.size) ghost();
+    if (wanted && woken) ghost();
     scheduleGhost();
   }, 14000 + Math.random() * 18000);
 }
 
 function scheduleBell(): void {
   window.setTimeout(() => {
-    if (wanted && !hushes.size) bell();
+    if (wanted && woken) bell();
     scheduleBell();
   }, 30000 + Math.random() * 30000);
 }
 
 function apply(): void {
-  const audible = wanted && !hushes.size && !document.hidden;
+  const audible = wanted && woken && !document.hidden;
+  if (button) {
+    button.setAttribute('aria-pressed', String(wanted));
+    button.querySelector('span')!.textContent = wanted ? 'Haunting' : 'Haunt';
+  }
   if (audible && !ctx) build();
   if (!ctx || !master) return;
   if (audible) ctx.resume();
@@ -187,19 +194,18 @@ function apply(): void {
   master.gain.cancelScheduledValues(t);
   master.gain.setValueAtTime(master.gain.value, t);
   master.gain.linearRampToValueAtTime(audible ? LEVEL : 0, t + (audible ? 2.5 : 0.25));
-  if (!audible && !wanted) {
-    window.setTimeout(() => !wanted && ctx?.suspend(), 400);
-  }
-  if (button) {
-    button.setAttribute('aria-pressed', String(wanted));
-    button.querySelector('span')!.textContent = wanted ? (hushes.size ? 'Haunting (hushed)' : 'Haunting') : 'Haunt';
+  if (!audible) {
+    window.setTimeout(() => ctx?.state === 'running' && master?.gain.value === 0 && ctx.suspend(), 400);
   }
 }
 
-/** Silences the ambience while `reason` holds, e.g. while transmitting or listening. */
-export function hush(reason: string, on: boolean): void {
-  if (on) hushes.add(reason);
-  else hushes.delete(reason);
+/**
+ * Stops the ambience for the rest of this visit. Called the moment anyone wails, opens the
+ * veil or plays the séance, so nothing but the modem comes out of the speaker. The Haunt
+ * button brings it back by hand.
+ */
+export function silence(): void {
+  wanted = false;
   apply();
 }
 
@@ -207,28 +213,28 @@ export function hush(reason: string, on: boolean): void {
 export function ambienceToggle(): void {
   button = h(
     'button',
-    { class: 'ambience', type: 'button', 'aria-pressed': 'false', title: 'Eerie background sound. It goes quiet whenever Banshee wails or listens.' },
+    { class: 'ambience', type: 'button', 'aria-pressed': 'false', title: 'Eerie background sound. It stops as soon as Banshee wails or listens.' },
     h('i', { 'aria-hidden': 'true' }),
     h('span', null, 'Haunt'),
   );
   button.addEventListener('click', () => {
+    woken = true;
     wanted = !wanted;
     store(wanted);
     apply();
   });
   document.body.append(button);
   document.addEventListener('visibilitychange', apply);
-  if (stored()) {
-    const wake = (e: Event) => {
-      removeEventListener('pointerdown', wake, true);
-      removeEventListener('keydown', wake, true);
-      // A first tap on the toggle itself is handled by its own click.
-      if (wanted || (e.target as Element).closest?.('.ambience')) return;
-      wanted = true;
-      apply();
-    };
-    addEventListener('pointerdown', wake, true);
-    addEventListener('keydown', wake, true);
-  }
+  wanted = stored();
+  const wake = (e: Event) => {
+    removeEventListener('pointerdown', wake, true);
+    removeEventListener('keydown', wake, true);
+    // A first tap on the toggle itself is handled by its own click.
+    if ((e.target as Element).closest?.('.ambience')) return;
+    woken = true;
+    apply();
+  };
+  addEventListener('pointerdown', wake, true);
+  addEventListener('keydown', wake, true);
   apply();
 }
