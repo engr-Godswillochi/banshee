@@ -1,6 +1,6 @@
 # How Kiro is used in Banshee
 
-Banshee was built with Kiro. The `.kiro/` folder holds the steering, specs and hooks used.
+Banshee was built with the Kiro IDE. The `.kiro/` folder holds the steering, specs and agent hooks used.
 
 ## Steering (`.kiro/steering/`)
 | File | Inclusion | Purpose |
@@ -13,7 +13,6 @@ Banshee was built with Kiro. The `.kiro/` folder holds the steering, specs and h
 
 Strategy: short always-on docs about intent; long, specific rules load only when the agent touches the files they govern.
 
-The DSP steering earned its place when Reed-Solomon parity was raised from 16 to 32 bytes after testing on a real Samsung phone: the rule required the wire-format `VERSION` bump (now 2), so old and new transmissions can never be confused.
 
 ## Specs (`.kiro/specs/`)
 - **`banshee-modem`**: requirements in EARS form, a layered design with the reasoning for each choice, and tasks mapped to requirements, each naming the property test that proves it.
@@ -35,3 +34,6 @@ PBT caught real bugs that example-based tests would have missed:
 - A single loud crackle unlocked the receiver, which then re-locked mid-byte on a wrong-phase edge and decoded 25 bytes of garbage.
 - The last real byte of a transmission with a damaged stop bit was discarded along with the idle line after it.
 - The test channel's own interpolation-based clock drift distorted near-Nyquist Whisper tones; the property was physically wrong, so drift is now simulated at the transmitter's clock.
+
+## A concrete moment
+Testing over the air to a real Samsung Galaxy S22 Ultra, Wi-Fi spells kept failing with "could not locate errors": the phone's microphone processing damaged more bytes than our simulations did. We raised Reed-Solomon parity from 16 to 32 bytes. The `dsp-invariants` steering rule required bumping the wire-format `VERSION` to 2 so old and new transmissions can never be confused, and the property suite had to pass unchanged; no property was loosened to make it fit.
