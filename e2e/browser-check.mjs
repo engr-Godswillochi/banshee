@@ -105,6 +105,15 @@ try {
 
   const sw = await page.evaluate(async () => !!(await navigator.serviceWorker.getRegistration()));
   check(sw, 'service worker registered for offline use');
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.waitForTimeout(1000);
+  await context.setOffline(true);
+  for (const path of ['', 'app.html#listen']) {
+    const ok = await page.goto(root + path).then(() => page.waitForSelector(path ? '#listen-toggle' : '#seance-play', { timeout: 5000 })).then(() => true, () => false);
+    check(ok, `${path ? 'app' : 'landing page'} loads with no network`);
+  }
+  await context.setOffline(false);
+  errors.length = 0; // requests the offline check refused on purpose
   check(errors.length === 0, `no page errors${errors.length ? `: ${errors.join(' | ')}` : ''}`);
 
   // Landing page: the séance plays a real transmission and decodes it from its own audio.

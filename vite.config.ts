@@ -13,7 +13,9 @@ function offline(): Plugin {
       const publicFiles = readdirSync('public', { recursive: true, withFileTypes: true })
         .filter((d) => d.isFile())
         .map((d) => `${d.parentPath.replace(/^public\/?/, '')}${d.parentPath === 'public' ? '' : '/'}${d.name}`);
-      const files = ['./', ...Object.keys(bundle).filter((f) => !f.endsWith('.map')), ...publicFiles];
+      // The HTML pages are emitted after this hook runs, so they are listed by hand.
+      const pages = ['./', 'index.html', 'app.html'];
+      const files = [...new Set([...pages, ...Object.keys(bundle).filter((f) => !f.endsWith('.map')), ...publicFiles])];
       const version = Date.now().toString(36);
       this.emitFile({
         type: 'asset',
@@ -41,12 +43,14 @@ self.addEventListener('fetch', (event) => {
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request).catch(() =>
-        caches.match(request, { ignoreSearch: true }).then((hit) => hit || caches.match('./app.html')),
+        caches.match(request, { ignoreSearch: true, ignoreVary: true }).then((hit) => hit || caches.match('./app.html', { ignoreVary: true })),
       ),
     );
     return;
   }
-  event.respondWith(caches.match(request).then((hit) => hit || fetch(request)));
+  // ignoreVary: hosts answer with Vary headers (Origin, Accept-Encoding) that would otherwise stop
+  // the cached copies from matching the browser's own requests.
+  event.respondWith(caches.match(request, { ignoreVary: true }).then((hit) => hit || fetch(request)));
 });
 `,
       });
