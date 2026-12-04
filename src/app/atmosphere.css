@@ -118,6 +118,40 @@
 /* Cards let the night show through a little. */
 .card { background: linear-gradient(180deg, rgb(255 255 255 / 0.03), transparent 40%), rgb(19 13 27 / 0.86); }
 
+/* The ambience toggle. */
+.ambience {
+  position: fixed;
+  left: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 45;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: rgb(11 7 16 / 0.85);
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font: 13px var(--mono);
+  cursor: pointer;
+}
+.ambience:hover { color: var(--bone); border-color: var(--ecto-dim); }
+.ambience[aria-pressed='true'] { color: var(--ecto); border-color: var(--ecto-dim); box-shadow: 0 0 16px rgb(141 255 158 / 0.2); }
+.ambience i {
+  width: 16px;
+  height: 12px;
+  background:
+    linear-gradient(currentColor 0 0) 0 100% / 3px 40% no-repeat,
+    linear-gradient(currentColor 0 0) 6px 100% / 3px 80% no-repeat,
+    linear-gradient(currentColor 0 0) 12px 100% / 3px 55% no-repeat;
+}
+.ambience[aria-pressed='true'] i { animation: eq 1.2s ease-in-out infinite alternate; }
+@keyframes eq {
+  from { background-size: 3px 30%, 3px 90%, 3px 50%; }
+  to { background-size: 3px 85%, 3px 35%, 3px 95%; }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .ambience i { animation: none !important; }
   .fog, .moon::after, .night::after { animation: none; }
 }

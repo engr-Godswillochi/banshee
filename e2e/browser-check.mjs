@@ -111,7 +111,11 @@ try {
   const landing = await context.newPage();
   landing.on('pageerror', (e) => errors.push(e.message));
   await landing.goto(root);
+  await landing.click('.ambience');
+  check((await landing.getAttribute('.ambience', 'aria-pressed')) === 'true', 'ambience toggles on');
   await landing.click('#seance-play');
+  await landing.waitForTimeout(500);
+  check((await landing.textContent('.ambience')).includes('hushed'), 'ambience hushes while the séance wails');
   const seance = await landing.waitForSelector('#seance-result .spell-card', { timeout: 60_000 }).catch(() => null);
   check(!!seance && (await seance.textContent()).includes('Greetings from the other side'), 'landing page decodes its own transmission');
   await landing.screenshot({ path: `${shots}/landing.png` });

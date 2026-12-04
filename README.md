@@ -39,6 +39,7 @@ The receiver listens on all three at once; you never choose on the receiving sid
 - **Offline and installable:** a build-generated service worker caches the whole app on first visit.
 - **Landing page** with a live séance: it plays a recorded transmission and decodes it from its own audio as it plays, using the same modem as the app.
 - **A haunted night** behind every page: moon, rolling fog, a graveyard, drifting spirit lights and bats, all reacting to the audio level while wailing or listening (frozen for reduced motion).
+- **Eerie ambience** (off until you press Haunt): a drone, wind, a distant bell and the odd ghostly moan, synthesised with Web Audio and kept below 1.2 kHz. It fades out automatically whenever Banshee wails or listens, so it never interferes with a transmission.
 - **CLI:** `node cli/banshee.ts encode --text "boo" -o boo.wav`, `node cli/banshee.ts decode boo.wav`.
 
 ## How it works

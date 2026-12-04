@@ -3,6 +3,7 @@ import '@fontsource/ibm-plex-mono/400.css';
 import '@fontsource/ibm-plex-mono/600.css';
 import './styles.css';
 
+import { ambienceToggle } from './ambience.ts';
 import { summonAtmosphere } from './atmosphere.ts';
 import { AudioEngine } from './audio.ts';
 import { spellCard } from './cards.ts';
@@ -19,6 +20,7 @@ if (!('AudioContext' in window) || !('audioWorklet' in AudioContext.prototype)) 
 }
 
 summonAtmosphere();
+ambienceToggle();
 const engine = new AudioEngine();
 new SummonPanel($('#tab-summon'), engine);
 new ListenPanel($('#tab-listen'), engine);

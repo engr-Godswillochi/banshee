@@ -10,6 +10,7 @@ import './landing.css';
 import { handshakeSeconds, handshakeTimeline } from '../modem/handshake.ts';
 import { Receiver } from '../modem/receiver.ts';
 import { decodeSpell } from '../modem/spells.ts';
+import { ambienceToggle, hush } from '../app/ambience.ts';
 import { stir, summonAtmosphere } from '../app/atmosphere.ts';
 import { AudioEngine, type Playback } from '../app/audio.ts';
 import { spellCard } from '../app/cards.ts';
@@ -17,6 +18,7 @@ import { $, ICONS, svg, toast } from '../app/dom.ts';
 import { Scope, createBanshee } from '../app/visuals.ts';
 
 summonAtmosphere();
+ambienceToggle();
 
 for (const el of document.querySelectorAll<HTMLElement>('.use-icon')) {
   el.append(svg(ICONS[el.dataset.icon as keyof typeof ICONS]));
@@ -81,6 +83,7 @@ play.addEventListener('click', () => (playback ? playback.stop() : seance()));
 
 async function seance(): Promise<void> {
   play.disabled = true;
+  hush('seance', true);
   try {
     engine ??= new AudioEngine();
     await engine.resume();
@@ -95,6 +98,7 @@ async function seance(): Promise<void> {
     phase.textContent = 'The spirits are shy today.';
     toast(`Could not play the recording: ${(e as Error).message}`, 'bad');
     play.disabled = false;
+    hush('seance', false);
     return;
   }
 
@@ -149,6 +153,7 @@ async function seance(): Promise<void> {
   stir(0);
   ghost.setLevel(0);
   playback = null;
+  hush('seance', false);
   document.body.classList.remove('seance-live');
   play.textContent = '▶ Hear it again';
   if (!result.childElementCount) phase.textContent = current.position() < current.duration - 0.05 ? 'Silenced.' : 'Nothing came through.';

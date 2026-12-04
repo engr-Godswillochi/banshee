@@ -6,6 +6,7 @@ import { decodeSpell, describeSpell, type Spell } from '../modem/spells.ts';
 import type { Progress } from '../modem/transport.ts';
 import type { AudioEngine } from './audio.ts';
 import { spellCard } from './cards.ts';
+import { hush } from './ambience.ts';
 import { stir } from './atmosphere.ts';
 import { $, h, toast } from './dom.ts';
 import * as grimoire from './grimoire.ts';
@@ -74,10 +75,12 @@ export class ListenPanel {
   async start(): Promise<void> {
     const button = $('#listen-toggle', this.root) as HTMLButtonElement;
     button.disabled = true;
+    hush('listen', true);
     try {
       await this.engine.startListening();
     } catch (e) {
       button.disabled = false;
+      hush('listen', false);
       const err = e as DOMException;
       toast(err.name === 'NotAllowedError' ? 'Microphone permission was refused' : `No microphone: ${err.message}`, 'bad');
       return;
@@ -101,6 +104,7 @@ export class ListenPanel {
     this.waterfall?.stop();
     clearInterval(this.meterTimer);
     stir(0);
+    hush('listen', false);
     this.root.classList.remove('is-listening');
     this.root.querySelectorAll<HTMLElement>('.meter').forEach((m) => m.classList.remove('on'));
     $('#listen-toggle', this.root).textContent = 'Open the veil';
