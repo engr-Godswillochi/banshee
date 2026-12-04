@@ -2,7 +2,7 @@
 
 import { handshake, handshakeSeconds } from './handshake.ts';
 import { modulate } from './modulator.ts';
-import { encodePacket } from './packet.ts';
+import { RS_PARITY, encodePacket } from './packet.ts';
 import { BITS_PER_BYTE, type Voice } from './profiles.ts';
 import { CHUNK_SIZE, packetize, randomMsgId } from './transport.ts';
 
@@ -70,8 +70,8 @@ export function buildTransmission(message: Uint8Array, voice: Voice, opts: Trans
 export function estimateSeconds(bytes: number, voice: Voice, repeats = 1, withHandshake = false): number {
   const payloadBytes = bytes + 4;
   const packets = Math.max(1, Math.ceil(payloadBytes / CHUNK_SIZE));
-  // Per packet: preamble + SYNs (4), length x3, header (5), CRC (2), parity (16).
-  const wireBytes = payloadBytes + packets * (4 + 3 + 5 + 2 + 16);
+  // Per packet: preamble + SYNs (4), length x3, header (5), CRC (2), parity.
+  const wireBytes = payloadBytes + packets * (4 + 3 + 5 + 2 + RS_PARITY);
   const bits = LEAD_BITS + TAIL_BITS + (repeats - 1) * (GAP_BITS + TAIL_BITS) + repeats * wireBytes * BITS_PER_BYTE;
   return bits / voice.baud + (withHandshake ? handshakeSeconds() : 0);
 }

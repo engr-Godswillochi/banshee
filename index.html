@@ -134,12 +134,12 @@
         <div class="graves">
           <div class="grave"><b>Spell</b><span>Message, link, contact, Wi-Fi key, location or file</span></div>
           <div class="grave"><b>Envelope</b><span>Tagged by kind, deflate-compressed when smaller</span></div>
-          <div class="grave"><b>Packets</b><span>160-byte chunks, CRC-16, Reed-Solomon with 16 parity bytes</span></div>
+          <div class="grave"><b>Packets</b><span>160-byte chunks, CRC-16, Reed-Solomon with 32 parity bytes</span></div>
           <div class="grave"><b>Frames</b><span>Preamble, two SYNs, length sent three times and majority-voted</span></div>
           <div class="grave"><b>Bytes</b><span>Start bit, eight data bits, stop bit, like a 1960s serial line</span></div>
           <div class="grave"><b>Tones</b><span>Continuous-phase FSK: one pitch for 1, another for 0</span></div>
         </div>
-        <p class="section-lede">The receiver runs all three voices at once. A matched filter compares the energy in each tone, so volume does not matter. A <b>flywheel</b> learns the byte rhythm and predicts the next start bit, so a cough or a slammed door cannot knock it out of step, and <b>Reed-Solomon</b> repairs up to eight damaged bytes in every packet.</p>
+        <p class="section-lede">The receiver runs all three voices at once. A matched filter compares the energy in each tone, so volume does not matter. A <b>flywheel</b> learns the byte rhythm and predicts the next start bit, so a cough or a slammed door cannot knock it out of step, and <b>Reed-Solomon</b> repairs up to sixteen damaged bytes in every packet.</p>
       </section>
 
       <!-- VOICES -->
@@ -187,7 +187,7 @@
         <h2 class="section-title">Every number comes from a <span class="glow">test you can run.</span></h2>
         <div class="stats">
           <div class="stat"><b>−6 dB</b><span>Moan still decodes with the noise four times louder than the signal: 0.1% of bytes wrong, and Reed-Solomon repairs those.</span></div>
-          <div class="stat"><b>8</b><span>damaged bytes repaired in every packet. Six bursts of crackle at five times the signal level: 5 of 5 messages delivered.</span></div>
+          <div class="stat"><b>16</b><span>damaged bytes repaired in every packet. Six bursts of crackle at five times the signal level: 5 of 5 messages delivered.</span></div>
           <div class="stat"><b>7</b><span>codecs Moan survives, from Opus at 12 kbps to the GSM AMR phone codec and the 8 kHz landline μ-law.</span></div>
           <div class="stat"><b>0</b><span>servers. Nothing you send touches a network. The whole app is cached on your device.</span></div>
         </div>

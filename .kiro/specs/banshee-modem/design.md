@@ -5,7 +5,7 @@
 |---|---|---|
 | Spell | spells.ts | Typed payload <-> envelope `kind | flags | body`, deflate-raw when smaller |
 | Transport | transport.ts | Envelope + CRC-32 split into 160-byte chunks; reassembly in any order, across repeats |
-| Packet | packet.ts | `0x55 0x55 SYN SYN N N N codeword[N]`; codeword = RS(header + payload + CRC-16), 16 parity bytes |
+| Packet | packet.ts | `0x55 0x55 SYN SYN N N N codeword[N]`; codeword = RS(header + payload + CRC-16), 32 parity bytes (raised from 16 after real-phone testing) |
 | Line | modulator.ts / demodulator.ts | UART framing (start, 8 data LSB first, stop), continuous-phase FSK |
 | Channel | the air, or an audio file | |
 

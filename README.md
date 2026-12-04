@@ -47,11 +47,11 @@ The receiver listens on all three at once; you never choose on the receiving sid
 Spell      text | link | contact | wifi | location | file
 Envelope   kind, flags, body (deflate-raw when smaller)
 Transport  + CRC-32, split into 160-byte chunks, reassembled in any order, across repeats
-Packet     0x55 0x55 SYN SYN  N N N  RS( header + chunk + CRC-16 ) with 16 parity bytes
+Packet     0x55 0x55 SYN SYN  N N N  RS( header + chunk + CRC-16 ) with 32 parity bytes
 Bytes      async serial: start bit, 8 data bits, stop bit
 Tones      continuous-phase FSK, mark = 1, space = 0
 ```
-- **Reed-Solomon** over GF(256) repairs any 8 damaged bytes per packet; CRC-16 catches miscorrection; CRC-32 verifies the whole message.
+- **Reed-Solomon** over GF(256) repairs any 16 damaged bytes per packet (raised from 8 after testing on a real Samsung phone, whose microphone processing damaged more bytes than simulations did); CRC-16 catches miscorrection; CRC-32 verifies the whole message.
 - The packet length is sent three times and recovered by **bitwise majority vote**, because the parser needs it before Reed-Solomon can help.
 - The **demodulator** mixes the input against each voice's two tones and integrates over one bit (a matched filter). The discriminator `(Em − Es)/(Em + Es)` makes it independent of volume. Carrier detection is scaled to the window, so white noise (which scores 2/W) cannot fake a carrier.
 - A **flywheel** learns the byte rhythm: once locked, it predicts each start bit and ignores noise edges far from the prediction. Damaged bytes are held as **suspects** and released for Reed-Solomon once a clean byte proves the rhythm is still right; an idle line drops the lock. That is what makes coughs and door slams survivable.

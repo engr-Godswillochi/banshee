@@ -185,7 +185,7 @@
           <ol class="stack">
             <li><b>Spell</b><span>A message, link, contact, Wi-Fi key, location or small file.</span></li>
             <li><b>Envelope</b><span>Tagged by kind and deflate-compressed when that makes it smaller.</span></li>
-            <li><b>Packets</b><span>Split into 160-byte chunks, each with a CRC-16, then protected by Reed-Solomon (16 parity bytes: any 8 damaged bytes per packet are repaired). The whole message carries a CRC-32.</span></li>
+            <li><b>Packets</b><span>Split into 160-byte chunks, each with a CRC-16, then protected by Reed-Solomon (32 parity bytes: any 16 damaged bytes per packet are repaired). The whole message carries a CRC-32.</span></li>
             <li><b>Frames</b><span>Each packet opens with <code>0x55 0x55 SYN SYN</code> and its length sent three times, recovered by majority vote.</span></li>
             <li><b>Bytes</b><span>Sent like a 1960s serial line: a start bit, eight data bits, a stop bit.</span></li>
             <li><b>Tones</b><span>Continuous-phase FSK: one frequency for mark (1), another for space (0).</span></li>

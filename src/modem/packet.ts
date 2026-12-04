@@ -13,7 +13,8 @@ import { ReedSolomonError, rsDecode, rsEncode } from './reedsolomon.ts';
 
 export const SYN = 0x16;
 export const PREAMBLE = [0x55, 0x55, SYN, SYN];
-export const RS_PARITY = 16;
+/** 32 parity bytes repair any 16 damaged bytes per packet. Real phone microphones needed more than 8. */
+export const RS_PARITY = 32;
 export const VERSION = 1;
 const HEADER_LEN = 5;
 const CRC_LEN = 2;
