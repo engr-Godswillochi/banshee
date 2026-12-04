@@ -3,6 +3,7 @@ import '@fontsource/ibm-plex-mono/400.css';
 import '@fontsource/ibm-plex-mono/600.css';
 import './styles.css';
 
+import { summonAtmosphere } from './atmosphere.ts';
 import { AudioEngine } from './audio.ts';
 import { spellCard } from './cards.ts';
 import { $, h, toast } from './dom.ts';
@@ -17,6 +18,7 @@ if (!('AudioContext' in window) || !('audioWorklet' in AudioContext.prototype)) 
   $('#main').prepend(h('p', { class: 'card warn' }, 'This browser cannot run Banshee: it lacks Web Audio worklets. Try a recent Chrome, Edge, Firefox or Safari.'));
 }
 
+summonAtmosphere();
 const engine = new AudioEngine();
 new SummonPanel($('#tab-summon'), engine);
 new ListenPanel($('#tab-listen'), engine);

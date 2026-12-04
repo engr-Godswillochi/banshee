@@ -8,6 +8,6 @@
   },
   "then": {
     "type": "askAgent",
-    "prompt": "Run `scripts/codec-matrix.sh`. Update the 'It survives compression' table in index.html and the matching table in README.md so they exactly reflect this run's results, including repaired byte counts."
+    "prompt": "Run `scripts/codec-matrix.sh`. Update the 'It survives compression' table in app.html, the codec table on the landing page (index.html) and the matching table in README.md so they exactly reflect this run's results, including repaired byte counts."
   }
 }

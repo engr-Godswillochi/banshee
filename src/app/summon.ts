@@ -8,7 +8,26 @@ import { CHUNK_SIZE, MAX_MESSAGE } from '../modem/transport.ts';
 import { encodeWav } from '../modem/wav.ts';
 import type { AudioEngine, Playback } from './audio.ts';
 import { $, ICONS, download, formatBytes, formatSeconds, h, svg, toast } from './dom.ts';
+import { stir } from './atmosphere.ts';
 import { Scope, createBanshee } from './visuals.ts';
+
+interface ImageSize {
+  id: 'ghost' | 'shade' | 'clear' | 'original';
+  label: string;
+  /** Longest side in pixels and WebP quality; 0 keeps the original file untouched. */
+  maxSide: number;
+  quality: number;
+}
+
+const IMAGE_SIZES: ImageSize[] = [
+  { id: 'ghost', label: 'Ghost', maxSide: 160, quality: 0.5 },
+  { id: 'shade', label: 'Shade', maxSide: 320, quality: 0.62 },
+  { id: 'clear', label: 'Clear', maxSide: 640, quality: 0.75 },
+  { id: 'original', label: 'Original', maxSide: 0, quality: 1 },
+];
+
+/** When an image is chosen, preselect the sharpest size that wails in about this long. */
+const COMFORTABLE_SECONDS = 90;
 
 const KINDS: { kind: SpellKind; label: string }[] = [
   { kind: 'text', label: 'Message' },
@@ -25,6 +44,9 @@ export class SummonPanel {
   private kind: SpellKind = 'text';
   private voice: VoiceId = 'moan';
   private file: { name: string; mime: string; data: Uint8Array } | null = null;
+  /** For an image: every size it can be sent at, with its envelope length so airtime can be shown per voice. */
+  private variants: (ImageSize & { detail: string; file: { name: string; mime: string; data: Uint8Array }; envelopeLength: number; url: string })[] = [];
+  private pickSeq = 0;
   private envelope: Uint8Array | null = null;
   private encodeSeq = 0;
   private playback: Playback | null = null;
@@ -145,6 +167,7 @@ export class SummonPanel {
     const status = $('#spell-status', this.root);
     const button = $('#transmit', this.root) as HTMLButtonElement;
     const save = $('#save-wav', this.root) as HTMLButtonElement;
+    this.updateSizeTimes();
 
     if (typeof spell === 'string') {
       this.envelope = null;
@@ -158,7 +181,7 @@ export class SummonPanel {
 
     if (envelope.length > MAX_MESSAGE) {
       this.envelope = null;
-      status.textContent = `Too heavy to carry: ${formatBytes(envelope.length)} (limit ${formatBytes(MAX_MESSAGE)}).`;
+      status.textContent = `Too heavy to carry: ${formatBytes(envelope.length)} (limit ${formatBytes(MAX_MESSAGE)}).${this.variants.length ? ' Pick a smaller size.' : ''}`;
       status.dataset.tone = 'bad';
       button.disabled = save.disabled = true;
       return;
@@ -174,25 +197,91 @@ export class SummonPanel {
     $('#repeats-label', this.root).textContent = repeats === 1 ? 'once' : `${repeats} times`;
   }
 
+  private airtime(envelopeLength: number): number {
+    return estimateSeconds(envelopeLength, VOICES[this.voice], Number(this.value('repeats')), this.checked('handshake'));
+  }
+
   private async pickFile(file: File | undefined): Promise<void> {
+    const seq = ++this.pickSeq;
+    for (const v of this.variants) URL.revokeObjectURL(v.url);
+    this.variants = [];
+    this.file = null;
+    $('.size-picker', this.root).hidden = true;
     if (!file) {
-      this.file = null;
       this.update();
       return;
     }
-    let data: Uint8Array = new Uint8Array(await file.arrayBuffer());
-    let name = file.name;
-    let mime = file.type || 'application/octet-stream';
-    if (/^image\//.test(mime) && this.checked('shrink-image')) {
-      const ghost = await shrinkImage(file);
-      if (ghost && ghost.length < data.length) {
-        data = ghost;
-        name = name.replace(/\.[^.]+$/, '') + '.webp';
-        mime = 'image/webp';
+    const original = { name: file.name, mime: file.type || 'application/octet-stream', data: new Uint8Array(await file.arrayBuffer()) as Uint8Array };
+    const variants: typeof this.variants = [];
+    if (/^image\//.test(original.mime)) {
+      const stem = original.name.replace(/\.[^.]+$/, '') || 'image';
+      for (const size of IMAGE_SIZES) {
+        let chosen = original;
+        let detail = 'untouched';
+        if (size.maxSide) {
+          const shrunk = await shrinkImage(file, size.maxSide, size.quality);
+          // Skip sizes that would not actually be smaller than the file itself.
+          if (!shrunk || shrunk.data.length >= original.data.length) continue;
+          chosen = { name: `${stem}.webp`, mime: 'image/webp', data: shrunk.data };
+          detail = `${shrunk.width}×${shrunk.height}`;
+        }
+        const envelopeLength = (await encodeSpell({ kind: 'file', ...chosen })).length;
+        const url = URL.createObjectURL(new Blob([chosen.data as BlobPart], { type: chosen.mime }));
+        variants.push({ ...size, detail, file: chosen, envelopeLength, url });
       }
     }
-    this.file = { name, mime, data };
+    if (seq !== this.pickSeq) {
+      for (const v of variants) URL.revokeObjectURL(v.url);
+      return;
+    }
+    this.variants = variants;
+    if (variants.length > 1) {
+      const fits = variants.filter((v) => v.envelopeLength <= MAX_MESSAGE);
+      const comfortable = fits.filter((v) => this.airtime(v.envelopeLength) <= COMFORTABLE_SECONDS);
+      this.renderSizes();
+      this.setSize((comfortable.at(-1) ?? fits[0] ?? variants[0]).id);
+      $('.size-picker', this.root).hidden = false;
+      return;
+    }
+    this.file = original;
     this.update();
+  }
+
+  private renderSizes(): void {
+    $('.sizes', this.root).replaceChildren(
+      ...this.variants.map((v) =>
+        h(
+          'button',
+          { type: 'button', class: 'size', role: 'radio', 'aria-checked': 'false', 'data-size': v.id, onclick: () => this.setSize(v.id) },
+          h('span', { class: 'size-name' }, v.label),
+          h('span', { class: 'size-detail' }, v.detail),
+          h('span', { class: 'size-bytes' }, formatBytes(v.file.data.length)),
+          h('span', { class: 'size-time' }),
+        ),
+      ),
+    );
+  }
+
+  private setSize(id: ImageSize['id']): void {
+    const v = this.variants.find((x) => x.id === id);
+    if (!v) return;
+    this.file = v.file;
+    this.root.querySelectorAll<HTMLElement>('.size').forEach((el) => el.setAttribute('aria-checked', String(el.dataset.size === id)));
+    ($('.size-preview img', this.root) as HTMLImageElement).src = v.url;
+    $('.size-preview figcaption', this.root).textContent = `${v.label}: exactly what the listeners will receive`;
+    this.update();
+  }
+
+  /** Airtime on each size button follows the chosen voice, repeats and overture. */
+  private updateSizeTimes(): void {
+    for (const v of this.variants) {
+      const el = this.root.querySelector<HTMLButtonElement>(`.size[data-size="${v.id}"]`);
+      if (!el) continue;
+      const tooHeavy = v.envelopeLength > MAX_MESSAGE;
+      el.disabled = tooHeavy;
+      el.classList.toggle('slow', !tooHeavy && this.airtime(v.envelopeLength) > COMFORTABLE_SECONDS * 2);
+      (el.querySelector('.size-time') as HTMLElement).textContent = tooHeavy ? 'too heavy' : formatSeconds(this.airtime(v.envelopeLength));
+    }
   }
 
   private useLocation(): void {
@@ -256,7 +345,10 @@ export class SummonPanel {
       return;
     }
     const playback = this.playback;
-    scope.start((level) => banshee.setLevel(level));
+    scope.start((level) => {
+      banshee.setLevel(level);
+      stir(level * 3);
+    });
     const timer = window.setInterval(() => {
       const t = playback.position();
       bar.style.setProperty('--p', String(t / playback.duration));
@@ -274,6 +366,7 @@ export class SummonPanel {
     await playback.done;
     clearInterval(timer);
     scope.stop();
+    stir(0);
     this.playback = null;
     overlay.hidden = true;
     document.body.classList.remove('transmitting');
@@ -281,8 +374,8 @@ export class SummonPanel {
   }
 }
 
-/** Squeezes an image down to a small, low-quality WebP: a ghost of the original. */
-async function shrinkImage(file: File, maxSide = 192, quality = 0.5): Promise<Uint8Array | null> {
+/** Re-encodes an image as a WebP no larger than `maxSide` on its longest side. */
+async function shrinkImage(file: File, maxSide: number, quality: number): Promise<{ data: Uint8Array; width: number; height: number } | null> {
   try {
     const bitmap = await createImageBitmap(file);
     const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
@@ -290,8 +383,11 @@ async function shrinkImage(file: File, maxSide = 192, quality = 0.5): Promise<Ui
     canvas.width = Math.max(1, Math.round(bitmap.width * scale));
     canvas.height = Math.max(1, Math.round(bitmap.height * scale));
     canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/webp', quality));
-    return blob ? new Uint8Array(await blob.arrayBuffer()) : null;
+    // Browsers without a WebP encoder silently hand back a PNG; that is no use as a "smaller" image.
+    if (!blob || blob.type !== 'image/webp') return null;
+    return { data: new Uint8Array(await blob.arrayBuffer()), width: canvas.width, height: canvas.height };
   } catch {
     return null;
   }

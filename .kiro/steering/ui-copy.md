@@ -1,6 +1,6 @@
 ---
 inclusion: fileMatch
-fileMatchPattern: "{src/app/**,index.html}"
+fileMatchPattern: "{src/app/**,src/landing/**,index.html,app.html}"
 ---
 
 # UI and copy

@@ -39,7 +39,11 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET' || new URL(request.url).origin !== location.origin) return;
   // Pages: network first so updates arrive, cache when offline. Assets: cache first.
   if (request.mode === 'navigate') {
-    event.respondWith(fetch(request).catch(() => caches.match('./', { ignoreSearch: true })));
+    event.respondWith(
+      fetch(request).catch(() =>
+        caches.match(request, { ignoreSearch: true }).then((hit) => hit || caches.match('./app.html')),
+      ),
+    );
     return;
   }
   event.respondWith(caches.match(request).then((hit) => hit || fetch(request)));
@@ -52,7 +56,12 @@ self.addEventListener('fetch', (event) => {
 
 export default defineConfig({
   base: './',
-  build: { target: 'es2022', sourcemap: true },
+  build: {
+    target: 'es2022',
+    sourcemap: true,
+    // The landing page at the root, the app itself at app.html.
+    rollupOptions: { input: { index: 'index.html', app: 'app.html' } },
+  },
   plugins: [offline()],
   test: {
     include: ['tests/**/*.test.ts'],

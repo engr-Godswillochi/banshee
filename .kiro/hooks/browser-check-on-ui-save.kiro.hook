@@ -5,7 +5,7 @@
   "version": "1",
   "when": {
     "type": "fileEdited",
-    "patterns": ["src/app/**", "index.html", "public/**"]
+    "patterns": ["src/app/**", "src/landing/**", "index.html", "app.html", "public/**"]
   },
   "then": {
     "type": "askAgent",

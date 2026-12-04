@@ -2,7 +2,7 @@
   "name": "Banshee: a modem back from the dead",
   "short_name": "Banshee",
   "description": "Send messages, contacts, Wi-Fi keys and small files between devices through sound. No internet required.",
-  "start_url": "./#summon",
+  "start_url": "./app.html#summon",
   "scope": "./",
   "display": "standalone",
   "background_color": "#0b0710",

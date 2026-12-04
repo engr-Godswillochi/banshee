@@ -29,13 +29,16 @@ No second device? **Listen → Try a sample recording** decodes a recorded trans
 The receiver listens on all three at once; you never choose on the receiving side.
 
 ## Features
-- **Six kinds of spell:** text, link, contact (saves as vCard), Wi-Fi key (copies the password or standard `WIFI:` code), location (opens OpenStreetMap), small files (images can be shrunk to a "ghost" WebP first).
+- **Six kinds of spell:** text, link, contact (saves as vCard), Wi-Fi key (copies the password or standard `WIFI:` code), location (opens OpenStreetMap), small files.
+- **Image size picker:** Ghost (160 px), Shade (320 px), Clear (640 px) or the untouched original, each showing its size and airtime for the chosen voice, with a preview of exactly what will arrive. Whatever you pick arrives byte-for-byte.
 - **Broadcast:** any number of devices receive one transmission. **Haunt the room** repeats it so late arrivals and noisy listeners fill their gaps from later passes; each packet appears in a live progress grid.
 - **Dial-up overture:** an authentic connect sequence (dial tone, DTMF dialing B-A-N-S-H-E-E, ringback, 2100 Hz answer tone with phase reversals, V.21 chatter, line probing), narrated on screen. Pure theatre; receivers ignore it.
 - **Decode recordings:** WAV, MP3, Ogg/Opus or M4A, from a file.
 - **Line monitor:** raw bytes scroll in like a 1990s terminal, with a log of packets, repairs and losses.
 - **Grimoire:** history of received spells, stored only in this browser.
 - **Offline and installable:** a build-generated service worker caches the whole app on first visit.
+- **Landing page** with a live séance: it plays a recorded transmission and decodes it from its own audio as it plays, using the same modem as the app.
+- **A haunted night** behind every page: moon, rolling fog, a graveyard, drifting spirit lights and bats, all reacting to the audio level while wailing or listening (frozen for reduced motion).
 - **CLI:** `node cli/banshee.ts encode --text "boo" -o boo.wav`, `node cli/banshee.ts decode boo.wav`.
 
 ## How it works
@@ -82,7 +85,7 @@ So Moan rides inside voice notes. These are codec simulations; real phone networ
 ## Develop
 ```bash
 npm install
-npm run dev            # app at http://localhost:5173
+npm run dev            # landing at http://localhost:5173, app at /app.html
 npm test               # unit + property-based tests (fast-check)
 npm run build
 CHROMIUM=/usr/bin/chromium npm run check:browser   # drives the built app; a WAV file plays the microphone

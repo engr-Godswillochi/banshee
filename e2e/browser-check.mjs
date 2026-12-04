@@ -12,7 +12,8 @@ import { chromium } from 'playwright';
 const shots = resolve(process.argv[2] ?? 'e2e/screenshots');
 mkdirSync(shots, { recursive: true });
 const port = 4317;
-const base = `http://localhost:${port}/`;
+const root = `http://localhost:${port}/`;
+const base = `${root}app.html`;
 const fakeMic = resolve('public/samples/haunted-greeting.wav');
 
 const server = spawn('npx', ['vite', 'preview', '--port', String(port), '--strictPort'], { stdio: 'pipe' });
@@ -45,6 +46,21 @@ try {
   await page.waitForFunction(() => !document.querySelector('#transmit').disabled);
   check(/packet/.test(await page.textContent('#spell-status')), 'summon shows size, packets and airtime');
   await page.screenshot({ path: `${shots}/summon.png`, fullPage: true });
+
+  // Image size picker: every size is offered with its airtime, and the preview shows what will arrive.
+  await page.click('.kind[data-kind="file"]');
+  await page.setInputFiles('#spell-file', resolve('docs/summon.png'));
+  await page.waitForSelector('.size-picker:not([hidden]) .size[aria-checked="true"]');
+  const sizes = await page.locator('.size').count();
+  check(sizes >= 3, `image size picker offers ${sizes} sizes`);
+  await page.click('.size[data-size="ghost"]');
+  await page.waitForFunction(() => /packet/.test(document.querySelector('#spell-status').textContent));
+  const ghostStatus = await page.textContent('#spell-status');
+  check(await page.locator('.size[data-size="original"]').isDisabled(), 'a 370 KB original is marked too heavy');
+  await page.click('.size[data-size="shade"]');
+  await page.waitForFunction((s) => document.querySelector('#spell-status').textContent !== s, ghostStatus);
+  check((await page.getAttribute('.size-preview img', 'src'))?.startsWith('blob:'), 'size picker previews the chosen image');
+  await page.screenshot({ path: `${shots}/summon-image.png`, fullPage: true });
 
   await page.click('.kind[data-kind="wifi"]');
   await page.fill('#spell-ssid', 'Crypt Guest');
@@ -90,6 +106,16 @@ try {
   const sw = await page.evaluate(async () => !!(await navigator.serviceWorker.getRegistration()));
   check(sw, 'service worker registered for offline use');
   check(errors.length === 0, `no page errors${errors.length ? `: ${errors.join(' | ')}` : ''}`);
+
+  // Landing page: the séance plays a real transmission and decodes it from its own audio.
+  const landing = await context.newPage();
+  landing.on('pageerror', (e) => errors.push(e.message));
+  await landing.goto(root);
+  await landing.click('#seance-play');
+  const seance = await landing.waitForSelector('#seance-result .spell-card', { timeout: 60_000 }).catch(() => null);
+  check(!!seance && (await seance.textContent()).includes('Greetings from the other side'), 'landing page decodes its own transmission');
+  await landing.screenshot({ path: `${shots}/landing.png` });
+  check(errors.length === 0, `no landing page errors${errors.length ? `: ${errors.join(' | ')}` : ''}`);
 
   const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   const mp = await phone.newPage();

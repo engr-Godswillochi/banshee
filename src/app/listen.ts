@@ -6,6 +6,7 @@ import { decodeSpell, describeSpell, type Spell } from '../modem/spells.ts';
 import type { Progress } from '../modem/transport.ts';
 import type { AudioEngine } from './audio.ts';
 import { spellCard } from './cards.ts';
+import { stir } from './atmosphere.ts';
 import { $, h, toast } from './dom.ts';
 import * as grimoire from './grimoire.ts';
 import { Waterfall, voiceBands } from './visuals.ts';
@@ -99,6 +100,7 @@ export class ListenPanel {
     this.engine.stopListening();
     this.waterfall?.stop();
     clearInterval(this.meterTimer);
+    stir(0);
     this.root.classList.remove('is-listening');
     this.root.querySelectorAll<HTMLElement>('.meter').forEach((m) => m.classList.remove('on'));
     $('#listen-toggle', this.root).textContent = 'Open the veil';
@@ -108,6 +110,7 @@ export class ListenPanel {
 
   private updateMeters(): void {
     const status = this.receiver?.status() ?? {};
+    stir(Math.max(0, ...VOICE_IDS.map((id) => (status[id]?.carrier ? 0.4 + (status[id]?.quality ?? 0) : 0))));
     for (const id of VOICE_IDS) {
       const s = status[id];
       const meter = this.root.querySelector<HTMLElement>(`.meter[data-voice="${id}"]`);
