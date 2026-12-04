@@ -13,7 +13,6 @@ Banshee was built with the Kiro IDE. The `.kiro/` folder holds the steering, spe
 
 Strategy: short always-on docs about intent; long, specific rules load only when the agent touches the files they govern.
 
-
 ## Specs (`.kiro/specs/`)
 - **`banshee-modem`**: requirements in EARS form, a layered design with the reasoning for each choice, and tasks mapped to requirements, each naming the property test that proves it.
 - **`haunted-extras`**: the next features: Wi-Fi QR codes, cross-packet interleaving (closes the measured gap at 100 ms bursts), and a PWA share target so messaging-app voice notes open straight into Banshee. Each task starts from a failing property test.
