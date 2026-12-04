@@ -48,6 +48,7 @@ export class SummonPanel {
   /** For an image: every size it can be sent at, with its envelope length so airtime can be shown per voice. */
   private variants: (ImageSize & { detail: string; file: { name: string; mime: string; data: Uint8Array }; envelopeLength: number; url: string })[] = [];
   private pickSeq = 0;
+  private starting = false;
   private envelope: Uint8Array | null = null;
   private encodeSeq = 0;
   private playback: Playback | null = null;
@@ -91,7 +92,6 @@ export class SummonPanel {
     this.root.addEventListener('change', () => this.update());
     $('#spell-file', this.root).addEventListener('change', (e) => this.pickFile((e.target as HTMLInputElement).files?.[0]));
     $('#use-location', this.root).addEventListener('click', () => this.useLocation());
-    $('#transmit', this.root).addEventListener('click', () => this.transmit());
     $('#save-wav', this.root).addEventListener('click', () => this.saveWav());
     $('#tx-stop', this.root).addEventListener('click', () => this.playback?.stop());
     $('#spell-form', this.root).addEventListener('submit', (e) => {
@@ -319,7 +319,17 @@ export class SummonPanel {
   }
 
   private async transmit(): Promise<void> {
-    if (this.playback) return;
+    // One wail at a time, even if a click and a submit both arrive before playback starts.
+    if (this.playback || this.starting) return;
+    this.starting = true;
+    try {
+      await this.wail();
+    } finally {
+      this.starting = false;
+    }
+  }
+
+  private async wail(): Promise<void> {
     const tx = this.build(this.engine.sampleRate);
     if (!tx) return;
 
