@@ -610,6 +610,8 @@ main {
 .band[data-voice='wail'] { --bc: var(--wail); }
 .band[data-voice='whisper'] { --bc: var(--whisper); }
 .band[data-voice='whisper'] span { top: 4px; }
+/* Moan sits inside Wail's band on a log axis, so its label goes to the other side. */
+.band[data-voice='moan'] span { left: auto; right: 50px; }
 .axis {
   position: absolute;
   top: 0;
