@@ -6,7 +6,7 @@ Banshee sends messages, links, contacts, Wi-Fi keys, locations and small files b
 
 It resurrects the Bell 103 (1962) and Bell 202 (1976) modems, written from scratch for the browser, and gives them modern error correction.
 
-**Live app:** https://engr-godswillochi.github.io/banshee/ · **Demo video:** _add YouTube link_ · Built for **Kiroween 2026** (Resurrection)
+**Live app:** https://engr-godswillochi.github.io/banshee/ · **Demo video:** https://youtu.be/qH5DCHmugRE · Built for **Kiroween 2026** (Resurrection)
 
 ![Summon tab](docs/summon.png)
 
