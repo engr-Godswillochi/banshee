@@ -6,7 +6,7 @@
 - Property test: for arbitrary WIFI strings, the encoder's output decodes back (use a pure-JS decoder in tests only).
 
 ## Interleaving
-- New `VERSION = 2`. Packets are grouped in threes; within a group, codeword byte i of packet p is sent at position `i * 3 + p` of the group's byte stream. Groups of fewer than 3 packets are sent as version 1.
+- New `VERSION = 3` (version 2 raised Reed-Solomon parity to 32 bytes). Packets are grouped in threes; within a group, codeword byte i of packet p is sent at position `i * 3 + p` of the group's byte stream. Groups of fewer than 3 packets are sent as version 2.
 - The FrameParser must see a group header first so it knows how to de-interleave: add a 4-byte group preamble `SYN SYN 0xA5 count` sent before the interleaved stream.
 - Property test: for any message of ≥ 3 packets and any contiguous burst of ≤ 24 corrupted bytes anywhere in a group's stream, the message decodes.
 - Measure with the burst probe before and after: 100 ms bursts at 5x on Moan should now repair.

@@ -7,7 +7,7 @@
   - _Requirements: 1.1, 1.2_
 - [ ] 2. Cross-packet interleaving
   - [ ] 2.1 Write the failing property test first: a contiguous 24-byte burst in a 3-packet group must be repaired
-  - [ ] 2.2 Interleaver and de-interleaver; VERSION 2 group preamble in packet.ts
+  - [ ] 2.2 Interleaver and de-interleaver; VERSION 3 group preamble in packet.ts
   - [ ] 2.3 Keep reading version 1; property test that v1 and v2 transmissions both decode
   - [ ] 2.4 Re-run the burst probe and codec matrix; update the Lore numbers only with measured results
   - _Requirements: 2.1, 2.2, 2.3_

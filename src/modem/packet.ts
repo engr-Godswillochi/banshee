@@ -15,7 +15,8 @@ export const SYN = 0x16;
 export const PREAMBLE = [0x55, 0x55, SYN, SYN];
 /** 32 parity bytes repair any 16 damaged bytes per packet. Real phone microphones needed more than 8. */
 export const RS_PARITY = 32;
-export const VERSION = 1;
+/** 2: Reed-Solomon parity raised from 16 to 32 bytes. */
+export const VERSION = 2;
 const HEADER_LEN = 5;
 const CRC_LEN = 2;
 const MIN_CODEWORD = HEADER_LEN + CRC_LEN + RS_PARITY + 1;
